@@ -1,0 +1,16 @@
+# Docker ignore file to exclude unnecessary files from the build context
+bin/
+obj/
+.git/
+.gitignore
+.vs/
+.vscode/
+*.md
+*.DotSettings.user
+*.user
+.dockerignore
+Dockerfile*
+docker-compose*
+.env
+*.pdf
+*.log

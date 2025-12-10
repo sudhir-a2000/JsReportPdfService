@@ -1,0 +1,14 @@
+*.swp
+*.bak
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.pdf
+.env

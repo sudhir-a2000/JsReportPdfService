@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  jsreport-pdf-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jsreport-pdf-service
+    ports:
+      - "8081:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+      # Memory optimization settings for daemon mode
+      - DOTNET_gcServer=1
+      - DOTNET_GCHeapCount=2
+      - DOTNET_GCConserveMemory=3
+      # Daemon mode: more aggressive GC for long-running process
+      - DOTNET_GCHighMemPercent=75
+      - DOTNET_GCHeapHardLimit=800000000
+    # Resource limits for memory management
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    # Restart policy
+    restart: unless-stopped
+    # Health check
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Example with multiple replicas for load distribution
+  # Uncomment and modify as needed
+  # jsreport-pdf-service-scaled:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #   ports:
+  #     - "8081-8083:8080"
+  #   environment:
+  #     - ASPNETCORE_ENVIRONMENT=Production
+  #     - ASPNETCORE_URLS=http://+:8080
+  #     - DOTNET_gcServer=1
+  #     - DOTNET_GCHeapCount=2
+  #     - DOTNET_GCConserveMemory=5
+  #   deploy:
+  #     replicas: 3
+  #     resources:
+  #       limits:
+  #         cpus: '2.0'
+  #         memory: 1G
+  #       reservations:
+  #         cpus: '0.5'
+  #         memory: 512M
+  #   restart: unless-stopped
